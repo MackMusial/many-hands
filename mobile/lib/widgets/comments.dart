@@ -116,7 +116,7 @@ class _CommentTile extends StatelessWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Edit comment'),
-        content: TextField(controller: controller, autofocus: true, maxLength: 2000, minLines: 1, maxLines: 6),
+        content: AppTextField(controller: controller, label: 'Comment', maxLength: 2000, minLines: 1, maxLines: 6),
         actions: [
           TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
           FilledButton(onPressed: () => Navigator.pop(context, controller.text.trim()), child: const Text('Save')),

@@ -49,6 +49,7 @@ class _MembersScreenState extends State<MembersScreen> {
         AppTextField(
           controller: _search,
           label: 'Search by name, email or phone',
+          voice: VoiceMode.search,
           prefixIcon: Icons.search,
           capitalization: TextCapitalization.none,
           suffix: query.isEmpty ? null : IconButton(tooltip: 'Clear search', icon: const Icon(Icons.close), onPressed: _search.clear),

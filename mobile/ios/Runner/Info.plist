@@ -66,6 +66,11 @@
 		<string>UIInterfaceOrientationLandscapeLeft</string>
 		<string>UIInterfaceOrientationLandscapeRight</string>
 	</array>
+	<!-- Voice-to-text: iOS shows these sentences in its permission prompts. Required, or the app crashes on first mic tap. -->
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Many Hands uses the microphone so you can speak instead of typing issues, tasks, comments and searches.</string>
+	<key>NSSpeechRecognitionUsageDescription</key>
+	<string>Many Hands turns what you say into text so you can fill in forms and search hands-free.</string>
 	<!-- Lets the Call and Email buttons on a member's profile open the phone and mail apps. -->
 	<key>LSApplicationQueriesSchemes</key>
 	<array>

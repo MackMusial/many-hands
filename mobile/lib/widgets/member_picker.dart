@@ -8,6 +8,7 @@ import '../state/auth_state.dart';
 import '../state/data_store.dart';
 import '../util/filter.dart';
 import 'common.dart';
+import 'fields.dart';
 
 /// Value returned when "Leave unassigned" is chosen.
 const unassignedChoice = '';
@@ -29,7 +30,21 @@ class _MemberPickerSheet extends StatefulWidget {
 }
 
 class _MemberPickerSheetState extends State<_MemberPickerSheet> {
-  String _search = '';
+  // A controller (instead of onChanged) so typed and spoken searches both re-filter.
+  final _searchBox = TextEditingController();
+  String get _search => _searchBox.text;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchBox.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _searchBox.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -44,9 +59,12 @@ class _MemberPickerSheetState extends State<_MemberPickerSheet> {
       builder: (context, scroll) => Column(children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-          child: TextField(
-            decoration: const InputDecoration(prefixIcon: Icon(Icons.search), labelText: 'Search members'),
-            onChanged: (v) => setState(() => _search = v),
+          child: AppTextField(
+            controller: _searchBox,
+            label: 'Search members',
+            prefixIcon: Icons.search,
+            voice: VoiceMode.search,
+            capitalization: TextCapitalization.words,
           ),
         ),
         Expanded(

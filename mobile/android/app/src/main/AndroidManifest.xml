@@ -1,6 +1,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Release builds need this to reach Firebase. (Debug builds get it automatically.) -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Voice-to-text: Android asks the person the first time they tap a mic button. -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO"/>
     <application
         android:label="Many Hands"
         android:name="${applicationName}"
@@ -42,6 +44,10 @@
         <intent>
             <action android:name="android.intent.action.PROCESS_TEXT"/>
             <data android:mimeType="text/plain"/>
+        </intent>
+        <!-- Lets the app find the phone's speech recognizer (required on Android 11+). -->
+        <intent>
+            <action android:name="android.speech.RecognitionService"/>
         </intent>
         <!-- Lets the Call and Email buttons on a member's profile open the phone and mail apps. -->
         <intent>

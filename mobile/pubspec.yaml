@@ -41,6 +41,7 @@ dependencies:
   intl: ^0.20.3
   url_launcher: ^6.3.3
   collection: ^1.19.1
+  speech_to_text: ^7.5.0
 
 dev_dependencies:
   flutter_test:

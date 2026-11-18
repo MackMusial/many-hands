@@ -114,6 +114,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             label: 'Phone',
             hint: phonePlaceholder,
             keyboardType: TextInputType.phone,
+            voice: VoiceMode.none,
             inputFormatters: [PhoneInputFormatter()],
             validator: (v) => isValidPhone(v ?? '') ? null : 'Enter a 10-digit phone number.',
           ),

@@ -1,9 +1,13 @@
-// Form inputs. Every text box in the app goes through AppTextField, so Phase 4
-// can add a microphone (voice-to-text) button to all of them in one place.
+// Form inputs. Every text box in the app goes through AppTextField, which is how
+// one change gave all of them a microphone (voice-to-text) button.
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../services/voice.dart';
 import '../util/dates.dart';
+import 'common.dart';
+
+export '../services/voice.dart' show VoiceMode;
 
 class AppTextField extends StatelessWidget {
   const AppTextField({
@@ -25,6 +29,7 @@ class AppTextField extends StatelessWidget {
     this.suffix,
     this.capitalization = TextCapitalization.sentences,
     this.obscureText = false,
+    this.voice = VoiceMode.dictation,
   });
 
   final TextEditingController controller;
@@ -45,34 +50,110 @@ class AppTextField extends StatelessWidget {
   final TextCapitalization capitalization;
   final bool obscureText;
 
+  /// Voice input mode. Turn it off (VoiceMode.none) for passwords, emails and phone numbers.
+  final VoiceMode voice;
+
+  /// maxLength only stops typing; speech is inserted by code, so check length here too.
+  String? _validate(String? value) {
+    final max = maxLength;
+    if (max != null && (value ?? '').length > max) return 'Keep it to $max characters or fewer.';
+    return validator?.call(value);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: TextFormField(
-        controller: controller,
-        decoration: InputDecoration(
-          labelText: label,
-          hintText: hint,
-          helperText: helper,
-          helperMaxLines: 3,
-          prefixIcon: prefixIcon == null ? null : Icon(prefixIcon),
-          suffixIcon: suffix,
-          // Only show the "12/120" counter on long fields, where it's useful.
-          counterText: maxLines > 1 ? null : '',
-        ),
-        maxLength: maxLength,
-        minLines: minLines,
-        maxLines: maxLines,
-        keyboardType: keyboardType ?? (maxLines > 1 ? TextInputType.multiline : TextInputType.text),
-        inputFormatters: inputFormatters,
-        validator: validator,
-        autofillHints: autofillHints,
-        textInputAction: textInputAction,
-        onFieldSubmitted: onSubmitted,
-        textCapitalization: capitalization,
-        obscureText: obscureText,
-      ),
+    final useVoice = voice != VoiceMode.none && !obscureText;
+    // ListenableBuilder rebuilds just this field when listening starts/stops,
+    // so the helper text can say "Listening…".
+    return ListenableBuilder(
+      listenable: VoiceInput.instance,
+      builder: (context, _) {
+        final listening = useVoice && VoiceInput.instance.isListeningTo(controller);
+        final suffixes = [?suffix, if (useVoice) MicButton(controller: controller, mode: voice)];
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: TextFormField(
+            controller: controller,
+            decoration: InputDecoration(
+              labelText: label,
+              hintText: listening ? 'Speak now…' : hint,
+              helperText: listening ? 'Listening… tap the red mic when you\'re done.' : helper,
+              helperMaxLines: 3,
+              prefixIcon: prefixIcon == null ? null : Icon(prefixIcon),
+              suffixIcon: suffixes.isEmpty
+                  ? null
+                  : (suffixes.length == 1 ? suffixes.single : Row(mainAxisSize: MainAxisSize.min, children: suffixes)),
+              // Only show the "12/120" counter on long fields, where it's useful.
+              counterText: maxLines > 1 ? null : '',
+            ),
+            maxLength: maxLength,
+            minLines: minLines,
+            maxLines: maxLines,
+            keyboardType: keyboardType ?? (maxLines > 1 ? TextInputType.multiline : TextInputType.text),
+            inputFormatters: inputFormatters,
+            validator: _validate,
+            autofillHints: autofillHints,
+            textInputAction: textInputAction,
+            onFieldSubmitted: onSubmitted,
+            textCapitalization: capitalization,
+            obscureText: obscureText,
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The mic button inside a text box. Tap to talk, tap again to stop.
+/// Red and filled while listening, so it's obvious the phone is recording.
+class MicButton extends StatefulWidget {
+  const MicButton({super.key, required this.controller, this.mode = VoiceMode.dictation});
+  final TextEditingController controller;
+  final VoiceMode mode;
+
+  @override
+  State<MicButton> createState() => _MicButtonState();
+}
+
+class _MicButtonState extends State<MicButton> {
+  final _voice = VoiceInput.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    _voice.addListener(_showProblem);
+  }
+
+  // Errors arrive later, from the recognizer, so the button listens for them.
+  void _showProblem() {
+    final problem = _voice.problem;
+    if (problem != null && identical(problem.target, widget.controller) && mounted) {
+      _voice.problem = null;
+      showMessage(context, problem.message);
+    }
+  }
+
+  @override
+  void dispose() {
+    _voice.removeListener(_showProblem);
+    // Leaving the screen while talking: stop, so the mic doesn't stay on.
+    if (_voice.isListeningTo(widget.controller)) _voice.stop();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final listening = _voice.isListeningTo(widget.controller);
+    final scheme = Theme.of(context).colorScheme;
+    return IconButton(
+      tooltip: listening ? 'Stop listening' : 'Speak instead of typing',
+      onPressed: () {
+        // Hide the keyboard so the field is visible while speaking.
+        if (!listening) FocusScope.of(context).unfocus();
+        _voice.toggle(widget.controller, widget.mode);
+      },
+      icon: Icon(listening ? Icons.mic : Icons.mic_none),
+      style: listening ? IconButton.styleFrom(backgroundColor: scheme.error, foregroundColor: scheme.onError) : null,
     );
   }
 }
@@ -97,6 +178,7 @@ class _PasswordFieldState extends State<PasswordField> {
   Widget build(BuildContext context) => AppTextField(
         controller: widget.controller,
         label: 'Password',
+        voice: VoiceMode.none,
         helper: widget.helper,
         obscureText: _hidden,
         capitalization: TextCapitalization.none,

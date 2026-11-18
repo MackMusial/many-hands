@@ -50,6 +50,7 @@ class _IssuesScreenState extends State<IssuesScreen> {
         AppTextField(
           controller: _search,
           label: 'Search issues',
+          voice: VoiceMode.search,
           prefixIcon: Icons.search,
           textInputAction: TextInputAction.search,
           suffix: query.isEmpty
