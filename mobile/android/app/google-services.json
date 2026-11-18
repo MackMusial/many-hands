@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "989949216194",
+    "project_id": "many-hands-mack",
+    "storage_bucket": "many-hands-mack.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:989949216194:android:04d393889bf40a8cca425b",
+        "android_client_info": {
+          "package_name": "com.mackmusial.manyhands"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBgkZ8GVfGuyMQkKiqcotRmT3H0XbjWUAc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
