@@ -1,0 +1,18 @@
+{
+  "name": "many-hands-seed",
+  "private": true,
+  "type": "module",
+  "description": "AI-generated test data for Many Hands, written through the same Firestore rules the app uses.",
+  "scripts": {
+    "check": "node --env-file=.env check-gemini.js",
+    "seed": "node --env-file=.env seed.js",
+    "verify": "node --env-file=.env verify.js",
+    "reset": "node --env-file=.env reset.js"
+  },
+  "engines": {
+    "node": ">=20.6"
+  },
+  "dependencies": {
+    "firebase": "^13.4.0"
+  }
+}
