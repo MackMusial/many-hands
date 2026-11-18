@@ -3,9 +3,36 @@ dist/
 dev-dist/
 *.log
 .firebase/
-.firebaserc
 .env.local
 .claude/
 # Local secrets for `wrangler dev` (the OpenRouter key). Never commit.
 worker/.dev.vars
 worker/.wrangler/
+
+# ---------------------------------------------------------------------------
+# Secrets: never commit these. (Added for the Flutter mobile app.)
+# ---------------------------------------------------------------------------
+# Any .env file (seed script AI key, demo password, etc.). Commit a .env.example instead.
+.env
+.env.*
+!.env.example
+!.env.emulator
+# Firebase Admin / Google service-account keys (used by the seed script).
+*service-account*.json
+*serviceAccount*.json
+*-firebase-adminsdk-*.json
+# Cloud Functions local secrets for the emulator.
+functions/.secret.local
+functions/.runtimeconfig.json
+# Android release signing key and its passwords.
+*.jks
+*.keystore
+**/android/key.properties
+# Values passed to the app with --dart-define-from-file.
+**/dart_defines*.json
+
+# ---------------------------------------------------------------------------
+# Build output
+# ---------------------------------------------------------------------------
+functions/lib/
+tools/seed/out/
