@@ -134,12 +134,11 @@ class AppLogo extends StatelessWidget {
   const AppLogo({super.key, this.size = 64});
   final double size;
 
+  // Same image as the home-screen icon, so the app looks like one thing everywhere.
   @override
-  Widget build(BuildContext context) => Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(color: brandGreen, borderRadius: BorderRadius.circular(size / 3.2)),
-        child: Icon(Icons.volunteer_activism, color: brandGold, size: size * 0.55),
+  Widget build(BuildContext context) => ClipRRect(
+        borderRadius: BorderRadius.circular(size / 3.2),
+        child: Image.asset('assets/icon/icon.png', width: size, height: size, semanticLabel: 'Many Hands logo'),
       );
 }
 
