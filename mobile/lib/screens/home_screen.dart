@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../config.dart';
+import '../navigation.dart';
 import '../state/auth_state.dart';
 import '../state/data_store.dart';
 import '../util/dates.dart';
@@ -42,7 +43,9 @@ class _HomeScreenState extends State<HomeScreen> {
     final overdue = mine.where((t) => isOverdue(t.dueDate, t.status)).length;
 
     return Scaffold(
-      appBar: AppBar(title: const Text(communityName)),
+      appBar: AppBar(title: const Text(communityName), actions: [
+        IconButton(tooltip: 'Ask Many Hands (AI search)', icon: const Icon(Icons.auto_awesome), onPressed: () => openAsk(context)),
+      ]),
       body: ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 32), children: [
         Text('${DateFormat.EEEE().format(now)} $part'.toUpperCase(),
             style: theme.textTheme.labelMedium?.copyWith(color: theme.colorScheme.onSurfaceVariant, letterSpacing: 1)),
@@ -53,6 +56,28 @@ class _HomeScreenState extends State<HomeScreen> {
         Text(open.isEmpty
             ? "Glad you're here. Every open task has someone right now."
             : "Glad you're here. ${plural(open.length, 'task is', 'tasks are')} still looking for someone."),
+        const SizedBox(height: 16),
+        // A big, obvious way into AI search: it looks like a search box, so people know to tap it.
+        Card(
+          color: theme.colorScheme.primaryContainer,
+          child: InkWell(
+            onTap: () => openAsk(context),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(children: [
+                Icon(Icons.auto_awesome, color: theme.colorScheme.onPrimaryContainer),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text('Ask Many Hands', style: theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                    Text('"What\'s overdue?" · "Who has time to help?"', style: TextStyle(color: theme.colorScheme.onPrimaryContainer)),
+                  ]),
+                ),
+                Icon(Icons.mic_none, color: theme.colorScheme.onPrimaryContainer),
+              ]),
+            ),
+          ),
+        ),
 
         if (mine.isNotEmpty) ...[
           SectionHeader(

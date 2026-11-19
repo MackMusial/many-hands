@@ -40,7 +40,9 @@ class _IssuesScreenState extends State<IssuesScreen> {
     final filtering = _view != 'all' || query.isNotEmpty;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Issues')),
+      appBar: AppBar(title: const Text('Issues'), actions: [
+        IconButton(tooltip: 'Ask Many Hands (AI search)', icon: const Icon(Icons.auto_awesome), onPressed: () => openAsk(context)),
+      ]),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => openIssueForm(context),
         icon: const Icon(Icons.add),

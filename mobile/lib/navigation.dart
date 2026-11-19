@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 
 import 'models.dart';
+import 'screens/ask_screen.dart';
 import 'screens/issue_detail_screen.dart';
 import 'screens/issue_form_screen.dart';
 import 'screens/member_profile_screen.dart';
@@ -14,6 +15,9 @@ final navigatorKey = GlobalKey<NavigatorState>();
 
 Future<T?> _push<T>(BuildContext context, Widget screen) =>
     Navigator.of(context).push<T>(MaterialPageRoute(builder: (_) => screen));
+
+/// AI search. [question] asks right away (used by the Home search box).
+void openAsk(BuildContext context, {String? question}) => _push(context, AskScreen(initialQuestion: question));
 
 void openIssue(BuildContext context, String issueId) => _push(context, IssueDetailScreen(issueId: issueId));
 

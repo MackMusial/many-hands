@@ -330,6 +330,13 @@ service cloud.firestore {
       allow delete: if active() && (existing().authorId == uid() || isAdmin());
     }
 
+    // ---- aiSearchUsage/{uid} ----
+    // Per-member AI search counter, written only by the aiSearch Cloud Function
+    // (the Admin SDK skips these rules). Members can't read it or reset their own limit.
+    match /aiSearchUsage/{memberId} {
+      allow read, write: if false;
+    }
+
     // ---- chatRooms/{id} ----
     // Public chat rooms every member can read and post in. The "general" room is built in:
     // it needs no document, so nobody can create, rename or delete it.

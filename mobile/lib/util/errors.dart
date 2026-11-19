@@ -30,7 +30,17 @@ const _messages = {
   'already-taken': 'Someone else just took this task.',
 };
 
+// Errors our own Cloud Function throws on purpose (HttpsError in functions/index.js)
+// already carry a friendly message written for members, so show it as-is.
+const _functionCodesWithFriendlyMessages = {'unauthenticated', 'invalid-argument', 'permission-denied', 'resource-exhausted', 'unavailable'};
+
 String friendlyError(Object error) {
+  if (error is FirebaseException && error.plugin == 'firebase_functions') {
+    if (_functionCodesWithFriendlyMessages.contains(error.code) && (error.message ?? '').isNotEmpty) return error.message!;
+    if (error.code == 'not-found') return "AI search isn't set up yet (the Cloud Function isn't deployed).";
+    if (error.code == 'deadline-exceeded') return 'AI search took too long. Try a shorter question.';
+    return 'AI search hit a problem. Try again in a moment.';
+  }
   final code = switch (error) {
     AppException e => e.code,
     FirebaseException e => e.code, // FirebaseAuthException is a FirebaseException too.

@@ -1,0 +1,19 @@
+{
+  "name": "many-hands-functions",
+  "private": true,
+  "type": "module",
+  "main": "index.js",
+  "description": "Cloud Functions for Many Hands: AI search through Gemini, with the API key kept server-side.",
+  "engines": {
+    "node": "22"
+  },
+  "scripts": {
+    "deploy": "firebase deploy --only functions",
+    "logs": "firebase functions:log --only aiSearch",
+    "test": "node --test search.test.js"
+  },
+  "dependencies": {
+    "firebase-admin": "^14.5.1",
+    "firebase-functions": "^7.4.0"
+  }
+}
